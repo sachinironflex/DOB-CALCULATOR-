@@ -1,0 +1,448 @@
+<!DOCTYPE html>  
+<html lang="hi">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>जन्म तिथि कैलकुलेटर प्रो</title>  
+    <!-- Tailwind CSS CDN को लोड करें -->  
+    <script src="https://cdn.tailwindcss.com"></script>  
+    <style>  
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');  
+        body {  
+            font-family: 'Inter', sans-serif;  
+            background-color: #0c0a0c;  
+            color: #e5e7eb;  
+        }  
+        .container {  
+            max-width: 95%;  
+            padding: 2.5rem;  
+            margin: 0 auto;  
+        }  
+        .card {  
+            background-color: #1e293b;  
+            border: 1px solid #374151;  
+        }  
+        .gradient-bg {  
+            background: linear-gradient(135deg, #1f2937, #374151);  
+        }  
+        .scrollable-history {  
+            max-height: 400px;  
+            overflow-y: auto;  
+        }  
+        .scrollable-history::-webkit-scrollbar {  
+            width: 8px;  
+        }  
+        .scrollable-history::-webkit-scrollbar-track {  
+            background: #1e293b;  
+            border-radius: 10px;  
+        }  
+        .scrollable-history::-webkit-scrollbar-thumb {  
+            background: #4b5563;  
+            border-radius: 10px;  
+        }  
+        .scrollable-history::-webkit-scrollbar-thumb:hover {  
+            background: #6b7280;  
+        }  
+        
+        /* कस्टम अलर्ट/मोडल के लिए स्टाइल */
+        .custom-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .custom-alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>  
+</head>  
+<body class="bg-[#0c0a0c] text-gray-100 flex flex-col items-center justify-center min-h-screen p-4">  
+
+    <div id="mainApp" class="container rounded-3xl shadow-2xl border border-gray-700 gradient-bg p-8 w-full md:w-2/3 lg:w-1/2">  
+        <h1 class="text-4xl font-extrabold text-center mb-6 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-500 to-red-500">  
+            जन्म तिथि कैलकुलेटर प्रो 🎂  
+        </h1>  
+        <p class="text-center text-gray-400 mb-8 font-semibold">  
+            अपनी जन्म तिथि दर्ज करें और अपनी उम्र और जन्म से संबंधित सभी विवरण जानें। ✨  
+        </p>  
+          
+        <div class="flex flex-col md:flex-row items-center justify-center gap-4 mb-8">  
+            <input type="date" id="dobInput" class="w-full md:w-auto p-4 bg-gray-900 border border-gray-700 rounded-xl text-lg text-gray-200 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500 transition-all duration-300 shadow-md placeholder-gray-500">  
+            <button id="calculateBtn" class="w-full md:w-auto p-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105">  
+                गणना करें  
+            </button>  
+        </div>  
+
+        <!-- Results Section -->  
+        <div id="resultSection" class="hidden">  
+            <div class="card rounded-2xl p-6 mb-6">  
+                <h2 class="text-2xl font-bold mb-4 text-center">आपकी आयु: ⏳</h2>  
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-center">  
+                    <div class="bg-gray-700 rounded-lg p-4 shadow-md">  
+                        <p class="text-4xl font-bold text-teal-400" id="years"></p>  
+                        <p class="text-sm text-gray-400">साल</p>  
+                    </div>  
+                    <div class="bg-gray-700 rounded-lg p-4 shadow-md">  
+                        <p class="text-4xl font-bold text-teal-400" id="months"></p>  
+                        <p class="text-sm text-gray-400">महीने</p>  
+                    </div>  
+                    <div class="bg-gray-700 rounded-lg p-4 shadow-md">  
+                        <p class="text-4xl font-bold text-teal-400" id="days"></p>  
+                        <p class="text-sm text-gray-400">दिन</p>  
+                    </div>  
+                    <div class="bg-gray-700 rounded-lg p-4 shadow-md">  
+                        <p class="text-4xl font-bold text-teal-400" id="hours"></p>  
+                        <p class="text-sm text-gray-400">घंटे</p>  
+                    </div>  
+                    <div class="bg-gray-700 rounded-lg p-4 shadow-md">  
+                        <p class="text-4xl font-bold text-teal-400" id="minutes"></p>  
+                        <p class="text-sm text-gray-400">मिनट</p>  
+                    </div>  
+                    <div class="bg-gray-700 rounded-lg p-4 shadow-md">  
+                        <p class="text-4xl font-bold text-teal-400" id="seconds"></p>  
+                        <p class="text-sm text-gray-400">सेकंड</p>  
+                    </div>  
+                    <div class="bg-gray-700 rounded-lg p-4 shadow-md col-span-1 sm:col-span-2 lg:col-span-1">  
+                        <p class="text-4xl font-bold text-purple-400" id="dayName"></p>  
+                        <p class="text-sm text-gray-400">जन्म का दिन 🗓️</p>  
+                    </div>  
+                </div>  
+            </div>  
+
+            <div id="countdownSection" class="card rounded-2xl p-6 mb-6 text-center shadow-md hidden">  
+                <h2 class="text-2xl font-bold mb-4 text-red-500">अगले जन्मदिन में बचे दिन ⏰</h2>  
+                <p class="text-5xl font-extrabold text-red-500" id="daysLeft"></p>  
+                <!-- ✅ अब यह पैराग्राफ खाली रहेगा, क्योंकि घंटे, मिनट और सेकंड हटा दिए गए हैं -->
+                <p class="text-xl font-semibold text-gray-300 mt-2" id="countdownMessage"></p>  
+            </div>  
+
+            <button id="showHoroscopeBtn" class="w-full p-4 bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-600 hover:to-red-600 text-white font-bold rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105">  
+                राशिफल देखें ✨  
+            </button>  
+        </div>  
+
+        <div id="historySection" class="hidden">  
+            <h2 class="text-2xl font-bold text-center mt-6 mb-4">पिछला इतिहास 📜</h2>  
+            <div class="scrollable-history card rounded-2xl p-4 shadow-md">  
+                <ul id="historyList" class="space-y-4"></ul>  
+            </div>  
+        </div>  
+    </div>  
+
+    <!-- Horoscope Section -->  
+    <div id="horoscopeSection" class="container rounded-3xl shadow-2xl border border-gray-700 gradient-bg p-8 w-full md:w-2/3 lg:w-1/2 hidden">  
+        <button id="goBackBtn" class="mb-6 p-2 text-gray-400 hover:text-white transition-colors duration-300 flex items-center gap-2">  
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">  
+                <path fill-rule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clip-rule="evenodd" />  
+            </svg>  
+            वापस जाएं  
+        </button>  
+        <h1 class="text-4xl font-extrabold text-center mb-6 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-500 to-red-500" id="horoscopeTitle"></h1>  
+        <div class="card rounded-2xl p-6 mb-6 text-center shadow-md">  
+            <p class="text-xl font-semibold text-gray-400 mb-2">जन्म तिथि: <span id="horoscopeDob" class="text-white"></span></p>  
+            <p class="text-xl font-semibold text-gray-400 mb-4">आपकी राशि: <span id="horoscopeSign" class="text-white font-bold text-2xl"></span></p>  
+            <p class="text-sm text-gray-500" id="horoscopeDates"></p>  
+        </div>  
+        <div class="card rounded-2xl p-6 shadow-md">  
+            <h2 class="text-2xl font-bold mb-4">राशि के बारे में:</h2>  
+            <p class="text-gray-300 leading-relaxed" id="horoscopeDetails"></p>  
+        </div>  
+    </div>  
+
+    <script>  
+        // सभी DOM तत्वों का संदर्भ प्राप्त करें
+        const dobInput = document.getElementById('dobInput');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const showHoroscopeBtn = document.getElementById('showHoroscopeBtn');
+        const goBackBtn = document.getElementById('goBackBtn');
+        const mainApp = document.getElementById('mainApp');
+        const resultSection = document.getElementById('resultSection');
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
+        const horoscopeSection = document.getElementById('horoscopeSection');
+        const yearsEl = document.getElementById('years');
+        const monthsEl = document.getElementById('months');
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        const dayNameEl = document.getElementById('dayName');
+        const countdownSection = document.getElementById('countdownSection');
+        const daysLeftEl = document.getElementById('daysLeft');
+        const countdownMessageEl = document.getElementById('countdownMessage');
+
+        const horoscopeTitleEl = document.getElementById('horoscopeTitle');
+        const horoscopeSignEl = document.getElementById('horoscopeSign');
+        const horoscopeDobEl = document.getElementById('horoscopeDob');
+        const horoscopeDatesEl = document.getElementById('horoscopeDates');
+        const horoscopeDetailsEl = document.getElementById('horoscopeDetails');
+
+        let timerInterval = null;
+        let countdownInterval = null;
+        let history = []; // गणनाओं का इतिहास संग्रहीत करने के लिए सरणी
+
+        // ✅ कस्टम अलर्ट बॉक्स दिखाने के लिए फ़ंक्शन
+        function showAlert(message) {
+            // यदि पहले से कोई अलर्ट है, तो उसे हटा दें
+            const existingAlert = document.querySelector('.custom-alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+
+            const overlay = document.createElement('div');
+            overlay.className = 'custom-alert-overlay';
+            document.body.appendChild(overlay);
+
+            const alertBox = document.createElement('div');
+            alertBox.className = 'custom-alert';
+            alertBox.innerHTML = `
+                <p class="text-lg font-semibold text-gray-200 mb-4">${message}</p>
+                <button class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-xl transition-colors duration-300">
+                    ठीक है
+                </button>
+            `;
+            document.body.appendChild(alertBox);
+
+            const okButton = alertBox.querySelector('button');
+            okButton.addEventListener('click', () => {
+                alertBox.remove();
+                overlay.remove();
+            });
+        }
+        
+        // सभी 12 राशियों के लिए डेटा
+        const horoscopeData = {
+            'Aries': { name_hi: 'मेष', dates: 'मार्च 21 - अप्रैल 19', details: 'मेष राशि के लोग ऊर्जावान, साहसी और उत्साही होते हैं। वे अपने जुनून का पालन करने में सहज होते हैं और जन्मजात नेता होते हैं। वे कभी-कभी अधीर और आवेगी भी हो सकते हैं।' },
+            'Taurus': { name_hi: 'वृषभ', dates: 'अप्रैल 20 - मई 20', details: 'वृषभ राशि के व्यक्ति विश्वसनीय, व्यावहारिक और जिम्मेदार होते हैं। वे स्थिरता और आराम को महत्व देते हैं, और अक्सर जीवन की बेहतर चीजों का आनंद लेते हैं। वे जिद्दी हो सकते हैं।' },
+            'Gemini': { name_hi: 'मिथुन', dates: 'मई 21 - जून 20', details: 'मिथुन राशि के लोग जिज्ञासु, अनुकूलनीय और बहुमुखी होते हैं। वे उत्कृष्ट संचारक होते हैं और हमेशा नई चीजें सीखने के लिए उत्सुक रहते हैं। वे कभी-कभी चंचल और अनिर्णायक हो सकते हैं।' },
+            'Cancer': { name_hi: 'कर्क', dates: 'जून 21 - जुलाई 22', details: 'कर्क राशि के व्यक्ति भावुक, वफादार और सहानुभूतिपूर्ण होते हैं। वे अपने परिवार और प्रियजनों की बहुत परवाह करते हैं। वे अपने मूड के प्रति संवेदनशील हो सकते हैं।' },
+            'Leo': { name_hi: 'सिंह', dates: 'जुलाई 23 - अगस्त 22', details: 'सिंह राशि के लोग उत्साही, रचनात्मक और गर्म दिल के होते हैं। वे ध्यान का केंद्र बनना पसंद करते हैं और आत्मविश्वास से भरे होते हैं। वे कभी-कभी थोड़े अहंकारी हो सकते हैं।' },
+            'Virgo': { name_hi: 'कन्या', dates: 'अगस्त 23 - सितंबर 22', details: 'कन्या राशि के व्यक्ति विश्लेषणात्मक, मेहनती और दयालु होते हैं। वे विस्तार पर ध्यान देते हैं और सब कुछ व्यवस्थित रखना पसंद करते हैं। वे कभी-कभी आत्म-आलोचनात्मक हो सकते हैं।' },
+            'Libra': { name_hi: 'तुला', dates: 'सितंबर 23 - अक्टूबर 22', details: 'तुला राशि के लोग निष्पक्ष, सामाजिक और आकर्षक होते हैं। वे संतुलन और सद्भाव को महत्व देते हैं और टकराव से बचना पसंद करते हैं। वे कभी-कभी अनिर्णायक हो सकते हैं।' },
+            'Scorpio': { name_hi: 'वृश्चिक', dates: 'अक्टूबर 23 - नवंबर 21', details: 'वृश्चिक राशि के व्यक्ति भावुक, संसाधनपूर्ण और दृढ़ होते हैं। वे रहस्यमय और तीव्र होते हैं। वे कभी-कभी थोड़े गुप्त और अधिकारपूर्ण हो सकते हैं।' },
+            'Sagittarius': { name_hi: 'धनु', dates: 'नovemब 22 - दिसंबर 21', details: 'धनु राशि के लोग साहसी, आदर्शवादी और आशावादी होते हैं। वे यात्रा करना और नए दर्शन की खोज करना पसंद करते हैं। वे कभी-कभी लापरवाह हो सकते हैं।' },
+            'Capricorn': { name_hi: 'मकर', dates: 'दिसंबर 22 - जनवरी 19', details: 'मकर राशि के व्यक्ति अनुशासित, जिम्मेदार और मेहनती होते हैं। वे महत्वाकांक्षी होते हैं और अपने लक्ष्यों को प्राप्त करने के लिए कड़ी मेहनत करते हैं। वे कभी-कभी थोड़े कठोर हो सकते हैं।' },
+            'Aquarius': { name_hi: 'कुंभ', dates: 'जनवरी 20 - फरवरी 18', details: 'कुंभ राशि के लोग स्वतंत्र, प्रगतिशील और मानवतावादी होते हैं। वे अपने विचारों में मौलिक होते हैं और भविष्य के बारे में सोचते हैं। वे कभी-कभी थोड़े दूर और अप्रत्याशित हो सकते हैं।' },
+            'Pisces': { name_hi: 'मीन', dates: 'फरवरी 19 - मार्च 20', details: 'मीन राशि के लोग दयालु, कलात्मक और सहानुभूतिपूर्ण होते हैं। वे सपनों में रहते हैं और अपनी कल्पना का उपयोग करते हैं। वे कभी-कभी थोड़े पलायनवादी और आदर्शवादी हो सकते हैं।' }
+        };
+
+        // जन्म तिथि के आधार पर राशि निर्धारित करने का फंक्शन
+        function getZodiacSign(date) {
+            const day = date.getDate();
+            const month = date.getMonth() + 1; // getMonth() returns 0-11
+
+            if ((month == 1 && day <= 19) || (month == 12 && day >= 22)) { return 'Capricorn'; }
+            if ((month == 1 && day >= 20) || (month == 2 && day <= 18)) { return 'Aquarius'; }
+            if ((month == 2 && day >= 19) || (month == 3 && day <= 20)) { return 'Pisces'; }
+            if ((month == 3 && day >= 21) || (month == 4 && day <= 19)) { return 'Aries'; }
+            if ((month == 4 && day >= 20) || (month == 5 && day <= 20)) { return 'Taurus'; }
+            if ((month == 5 && day >= 21) || (month == 6 && day <= 20)) { return 'Gemini'; }
+            if ((month == 6 && day >= 21) || (month == 7 && day <= 22)) { return 'Cancer'; }
+            if ((month == 7 && day >= 23) || (month == 8 && day <= 22)) { return 'Leo'; }
+            if ((month == 8 && day >= 23) || (month == 9 && day <= 22)) { return 'Virgo'; }
+            if ((month == 9 && day >= 23) || (month == 10 && day <= 22)) { return 'Libra'; }
+            if ((month == 10 && day >= 23) || (month == 11 && day <= 21)) { return 'Scorpio'; }
+            if ((month == 11 && day >= 22) || (month == 12 && day <= 21)) { return 'Sagittarius'; }
+        }
+
+        // मुख्य गणना बटन पर क्लिक इवेंट जोड़ें
+        calculateBtn.addEventListener('click', () => {
+            const dob = dobInput.value;
+            if (!dob) {
+                showAlert("कृपया अपनी जन्मतिथि चुनें! 🤔");
+                return;
+            }
+            
+            const birthDate = new Date(dob);
+            const dayName = birthDate.toLocaleDateString('hi-IN', { weekday: 'long' });
+            dayNameEl.textContent = dayName;
+
+            // अगर पुराने टाइमर और काउंटडाउन चल रहे हैं तो उन्हें बंद करें
+            if (timerInterval) clearInterval(timerInterval);
+            if (countdownInterval) clearInterval(countdownInterval);
+            
+            // इतिहास में वर्तमान गणना जोड़ें
+            const currentCalculation = {
+                dob: dob,
+                dayName: dayName
+            };
+            history.unshift(currentCalculation); // सबसे हालिया को पहले जोड़ें
+            renderHistory();
+
+            // पहली बार गणना करें ताकि परिणाम तुरंत दिखें
+            updateAge(birthDate);
+            // हर सेकंड अपडेट करने के लिए टाइमर शुरू करें
+            timerInterval = setInterval(() => {
+                updateAge(birthDate);
+            }, 1000); 
+
+            // अगले जन्मदिन की गणना करें और काउंटडाउन शुरू करें
+            let now = new Date();
+            let nextBirthday = new Date(now.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+            
+            // अगर जन्मदिन इस साल बीत चुका है, तो अगले साल की तारीख लें
+            if (nextBirthday < now) {
+                nextBirthday.setFullYear(now.getFullYear() + 1);
+            }
+
+            countdownSection.classList.remove('hidden');
+            updateCountdown(nextBirthday); // पहली बार काउंटडाउन अपडेट करें
+            
+            // ✅ अब काउंटडाउन इंटरवल सिर्फ़ हर दिन अपडेट करेगा, न कि हर सेकंड
+            countdownInterval = setInterval(() => {
+                updateCountdown(nextBirthday);
+            }, 1000 * 60 * 60 * 24);
+
+            // ✅ ब्राउज़र हिस्ट्री में एक एंट्री जोड़ें
+            if (window.history.state === null || window.history.state.page !== 'main') {
+                window.history.pushState({ page: 'main' }, '', window.location.href);
+            }
+        });
+
+        // उम्र अपडेट करने का फंक्शन
+        function updateAge(birthDate) {
+            const now = new Date();
+            const totalMilliseconds = now - birthDate;
+
+            // वर्ष, महीने और दिन की गणना
+            let years = now.getFullYear() - birthDate.getFullYear();
+            let months = now.getMonth() - birthDate.getMonth();
+            let days = now.getDate() - birthDate.getDate();
+
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, birthDate.getDate());
+                days = Math.floor((now - prevMonth) / (1000 * 60 * 60 * 24));
+            }
+
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            // कुल घंटे, मिनट और सेकंड की गणना
+            const totalSeconds = Math.floor(totalMilliseconds / 1000);
+            const totalMinutes = Math.floor(totalSeconds / 60);
+            const totalHours = Math.floor(totalMinutes / 60);
+            
+            // UI में परिणाम अपडेट करें
+            yearsEl.textContent = years;
+            monthsEl.textContent = months;
+            daysEl.textContent = days;
+            hoursEl.textContent = totalHours.toLocaleString('hi-IN');
+            minutesEl.textContent = totalMinutes.toLocaleString('hi-IN');
+            secondsEl.textContent = totalSeconds.toLocaleString('hi-IN');
+
+            // परिणाम अनुभाग दिखाएं
+            resultSection.classList.remove('hidden');
+            historySection.classList.remove('hidden');
+        }
+
+        // काउंटडाउन अपडेट करने का फंक्शन
+        function updateCountdown(nextBirthday) {
+            const now = new Date();
+            const timeLeft = nextBirthday - now;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdownInterval);
+                daysLeftEl.textContent = '🥳';
+                countdownMessageEl.textContent = 'जन्मदिन मुबारक हो!';
+                return;
+            }
+
+            // ✅ अब सिर्फ़ बचे हुए दिनों की गणना करें
+            const daysLeft = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+            
+            daysLeftEl.textContent = `${daysLeft} दिन`;
+            // ✅ खाली स्ट्रिंग सेट करें ताकि अतिरिक्त टेक्स्ट न दिखे
+            countdownMessageEl.textContent = '';
+        }
+
+        // 'राशिफल देखें' बटन पर क्लिक इवेंट जोड़ें
+        showHoroscopeBtn.addEventListener('click', () => {
+            const dob = dobInput.value;
+            if (!dob) {
+                showAlert("कृपया पहले अपनी जन्मतिथि चुनें! 🧐");
+                return;
+            }
+            const birthDate = new Date(dob);
+            const zodiacSign = getZodiacSign(birthDate);
+            const signData = horoscopeData[zodiacSign];
+
+            // राशिफल अनुभाग को डेटा से भरें
+            horoscopeTitleEl.textContent = `${signData.name_hi} राशिफल 🔮`;
+            horoscopeSignEl.textContent = `${signData.name_hi} (${zodiacSign})`;
+            horoscopeDobEl.textContent = dob;
+            horoscopeDatesEl.textContent = `दिनांक: ${signData.dates}`;
+            horoscopeDetailsEl.textContent = signData.details;
+
+            // राशिफल अनुभाग दिखाएं और मुख्य ऐप को छिपाएं
+            mainApp.classList.add('hidden');
+            horoscopeSection.classList.remove('hidden');
+            
+            // ✅ ब्राउज़र हिस्ट्री में एक एंट्री जोड़ें
+            window.history.pushState({ page: 'horoscope' }, '', window.location.href);
+        });
+
+        // 'वापस जाएं' बटन पर क्लिक इवेंट जोड़ें
+        goBackBtn.addEventListener('click', () => {
+            // ✅ यह ब्राउज़र के बैक बटन की तरह काम करेगा
+            window.history.back();
+        });
+
+        // ✅ पॉपस्टेट (popstate) इवेंट सुनें
+        // जब उपयोगकर्ता बैक बटन दबाता है, तो यह इवेंट सक्रिय होता है
+        window.addEventListener('popstate', (event) => {
+            if (event.state && event.state.page === 'horoscope') {
+                horoscopeSection.classList.remove('hidden');
+                mainApp.classList.add('hidden');
+            } else {
+                horoscopeSection.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+            }
+        });
+
+        // इतिहास सूची को प्रस्तुत करने का फंक्शन
+        function renderHistory() {
+            historyList.innerHTML = ''; // सूची को साफ़ करें
+            history.slice(0, 5).forEach(item => { // केवल 5 सबसे हाल के आइटम दिखाएं
+                const listItem = document.createElement('li');
+                listItem.className = 'card rounded-xl p-4 cursor-pointer hover:bg-gray-700 transition-colors duration-300';
+                listItem.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm font-semibold text-gray-300">जन्म तिथि: ${item.dob}</p>
+                        <p class="text-sm font-semibold text-gray-300">जन्म का दिन: ${item.dayName}</p>
+                    </div>
+                `;
+                // क्लिक करने पर इनपुट फ़ील्ड को भरें और पुनर्गणना करें
+                listItem.addEventListener('click', () => {
+                    dobInput.value = item.dob;
+                    calculateBtn.click();
+                });
+                historyList.appendChild(listItem);
+            });
+        }
+    </script>  
+</body>  
+</html>
